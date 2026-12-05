@@ -10,14 +10,10 @@ namespace BusinessObjects.BusinessRules
     public abstract class BusinessRule
     {
         public string Property { get; set; }
-        public string Error { get; set; }
-
-        protected BusinessRule(string property, string error)
+        protected BusinessRule(string property)
         {
             Property = property;
-            Error = error;
         }
-
         public abstract bool Validate(BusinessObject businessObject);
 
         protected object GetPropertyValue(BusinessObject businessObject)
@@ -29,7 +25,7 @@ namespace BusinessObjects.BusinessRules
 
     public class RequiredRule : BusinessRule
     {
-        public RequiredRule(string property, string error) : base(property, error) { }
+        public RequiredRule(string property) : base(property) { }
 
         public override bool Validate(BusinessObject businessObject)
         {
@@ -40,7 +36,7 @@ namespace BusinessObjects.BusinessRules
 
     public class PositiveNumberRule : BusinessRule
     {
-        public PositiveNumberRule(string property, string error) : base(property, error) { }
+        public PositiveNumberRule(string property) : base(property) { }
 
         public override bool Validate(BusinessObject businessObject)
         {
@@ -50,31 +46,22 @@ namespace BusinessObjects.BusinessRules
         }
     }
 }
-
 namespace BusinessObjects
 {
     public abstract class BusinessObject
     {
         private readonly List<BusinessRule> _rules = new List<BusinessRule>();
-        private readonly List<string> _errors = new List<string>();
-
-        public List<string> Errors => _errors;
 
         protected void AddRule(BusinessRule rule) => _rules.Add(rule);
 
         public bool IsValid()
         {
-            _errors.Clear();
-            bool isValid = true;
             foreach (var rule in _rules)
             {
                 if (!rule.Validate(this))
-                {
-                    isValid = false;
-                    _errors.Add(rule.Error);
-                }
+                    return false;
             }
-            return isValid;
+            return true;
         }
     }
 
@@ -115,7 +102,7 @@ namespace BusinessObjects
 
         protected Prescription()
         {
-            AddRule(new RequiredRule(nameof(Title), "Укажите название назначения."));
+            AddRule(new RequiredRule(nameof(Title)));
         }
 
         public abstract bool RequiresNurse { get; }
@@ -141,7 +128,7 @@ namespace BusinessObjects
 
         public InjectionPrescription()
         {
-            AddRule(new PositiveNumberRule(nameof(Count), "Количество инъекций должно быть больше 0."));
+            AddRule(new PositiveNumberRule(nameof(Count)));
         }
 
         public override string GetDetails() => $"Инъекции: {Title}, кол-во: {Count}";
@@ -155,8 +142,8 @@ namespace BusinessObjects
 
         public PillPrescription()
         {
-            AddRule(new RequiredRule(nameof(Dosage), "Укажите дозировку таблеток."));
-            AddRule(new PositiveNumberRule(nameof(Days), "Количество дней приема должно быть больше 0."));
+            AddRule(new RequiredRule(nameof(Dosage)));
+            AddRule(new PositiveNumberRule(nameof(Days)));
         }
 
         public override string GetDetails() => $"Таблетки: {Title}, дозировка: {Dosage}, дней: {Days}";
@@ -196,9 +183,9 @@ namespace BusinessObjects
 
         public Patient()
         {
-            AddRule(new RequiredRule(nameof(FullName), "ФИО пациента обязательно."));
-            AddRule(new PositiveNumberRule(nameof(Age), "Возраст должен быть больше 0."));
-            AddRule(new RequiredRule(nameof(AdmissionDiagnosis), "Укажите диагноз при поступлении."));
+            AddRule(new RequiredRule(nameof(FullName)));
+            AddRule(new PositiveNumberRule(nameof(Age)));
+            AddRule(new RequiredRule(nameof(AdmissionDiagnosis)));
         }
 
         public string GenerateDischargeSummary()

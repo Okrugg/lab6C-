@@ -33,7 +33,7 @@ namespace ServiceLayer
         public void AdmitPatient(Patient patient, string primaryExamNotes)
         {
             if (!patient.IsValid())
-                throw new ArgumentException(string.Join(" ", patient.Errors));
+                throw new ArgumentException("Некорректные данные пациента! Проверьте ФИО, возраст и диагноз.");
 
             patient.Record = new MedicalRecord { PrimaryExamNotes = primaryExamNotes };
             _patientDao.Add(patient);
@@ -48,7 +48,7 @@ namespace ServiceLayer
         public void AddPrescription(Guid patientId, Prescription prescription)
         {
             if (!prescription.IsValid())
-                throw new ArgumentException(string.Join(" ", prescription.Errors));
+                throw new ArgumentException("Некорректные параметры назначения!");
 
             var patient = _patientDao.GetById(patientId) ?? throw new Exception("Пациент не найден.");
             if (patient.IsDischarged) throw new InvalidOperationException("Пациент уже выписан.");

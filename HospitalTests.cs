@@ -18,21 +18,17 @@ namespace HospitalTests
             DepartmentId = 1
         };
 
-
         [Fact]
         public void Patient_Validation_FailsWhenDataIsInvalid()
         {
             var invalidPatient = new Patient
             {
-                FullName = "",       
-                Age = -5,           
-                AdmissionDiagnosis = "   " 
+                FullName = "",
+                Age = -5,
+                AdmissionDiagnosis = "   "
             };
 
-            bool isValid = invalidPatient.IsValid();
-
-            Assert.False(isValid);
-            Assert.Equal(3, invalidPatient.Errors.Count);
+            Assert.False(invalidPatient.IsValid());
         }
 
         [Fact]
@@ -46,7 +42,6 @@ namespace HospitalTests
             Assert.False(badPills.IsValid());
             Assert.True(validPills.IsValid());
         }
-
 
         [Fact]
         public void ExecutePrescription_Medication_OnlyNurseCanExecute()
@@ -76,7 +71,6 @@ namespace HospitalTests
             Assert.True(diagnostic.IsCompleted);
             Assert.Equal("Доктор Ватсон", diagnostic.CompletedBy);
         }
-
 
         [Fact]
         public void HospitalService_GetInitialHospitalData_ReturnsDepartmentsAndStaff()
@@ -127,7 +121,6 @@ namespace HospitalTests
         {
             var patient = CreateValidPatient("Сидоров Алексей");
             _service.AdmitPatient(patient, "Давление 150/90");
-
             _service.AssignAttendingDoctor(patient.Id, 1);
 
             var pills = new PillPrescription { Title = "Эналаприл", Dosage = "10 мг", Days = 7 };
@@ -141,9 +134,9 @@ namespace HospitalTests
 
             Assert.True(patient.IsDischarged);
             Assert.Contains("Сидоров Алексей", summary);
-            Assert.Contains("Эналаприл", summary);       
-            Assert.Contains("Иванова М.П.", summary);    
-            Assert.DoesNotContain("ЭКГ", summary);       
+            Assert.Contains("Эналаприл", summary);
+            Assert.Contains("Иванова М.П.", summary);
+            Assert.DoesNotContain("ЭКГ", summary);
         }
 
         [Fact]
